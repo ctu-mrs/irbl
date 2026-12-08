@@ -72,7 +72,7 @@ input=(
 # '
   'tf3' './config/world_origin_tf1.sh
 '
-  'zenoh' 'if [ "$RMW_IMPLEMENTATION" = "rmw_zenoh_cpp" ]; then export ZENOH_ROUTER_CONFIG_URI=/home/mrs/zenoh/uav_router.json5; ros2 run rmw_zenoh_cpp rmw_zenohd; else echo "RMW_IMPLEMENTATION=$RMW_IMPLEMENTATION, the zenoh router is not needed"; fi
+  'zenoh' 'if [ "$RMW_IMPLEMENTATION" = "rmw_zenoh_cpp" ]; then ros2 run rmw_zenoh_cpp rmw_zenohd; else echo "RMW_IMPLEMENTATION=$RMW_IMPLEMENTATION, the zenoh router is not needed"; fi
 '
   # 'Rviz' 'rviz2 -d rviz.rviz
 # '
