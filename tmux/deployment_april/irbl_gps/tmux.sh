@@ -27,7 +27,7 @@ SESSION_NAME=mav
 
 # following commands will be executed first in each window
 # * do NOT put ; at the end
-pre_input="export RMW_IMPLEMENTATION=rmw_zenoh_cpp"
+pre_input='export RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_zenoh_cpp}'
 
 # define commands
 # 'name' 'command'
@@ -72,7 +72,7 @@ input=(
 # '
   'tf3' './config/world_origin_tf1.sh
 '
-  'zenoh' 'export ZENOH_ROUTER_CONFIG_URI=/home/mrs/zenoh/uav_router.json5; ros2 run rmw_zenoh_cpp rmw_zenohd
+  'zenoh' 'if [ "$RMW_IMPLEMENTATION" = "rmw_zenoh_cpp" ]; then export ZENOH_ROUTER_CONFIG_URI=/home/mrs/zenoh/uav_router.json5; ros2 run rmw_zenoh_cpp rmw_zenohd; else echo "RMW_IMPLEMENTATION=$RMW_IMPLEMENTATION, the zenoh router is not needed"; fi
 '
   # 'Rviz' 'rviz2 -d rviz.rviz
 # '
@@ -89,7 +89,7 @@ attach=true
 ### DO NOT MODIFY BELOW ###
 ###########################
 
-export TMUX_BIN="/usr/bin/tmux -L mrs -f /etc/ctu-mrs/tmux.conf"
+export TMUX_BIN="/usr/bin/tmux -L mrs -f $(ros2 pkg prefix --share mrs_uav_core)/config/tmux.conf"
 
 # find the session
 FOUND=$( $TMUX_BIN ls | grep $SESSION_NAME )
@@ -160,7 +160,9 @@ done
 # send commands
 for ((i=0; i < ${#cmds[*]}; i++));
 do
-  $TMUX_BIN send-keys -t $SESSION_NAME:$(($i+1)) "cd $SCRIPTPATH;${pre_input};${cmds[$i]}"
+  $TMUX_BIN send-keys -t $SESSION_NAME:$(($i+1)) "cd $SCRIPTPATH;
+${pre_input};
+${cmds[$i]}"
 done
 
 # identify the index of the init window
